@@ -14,6 +14,14 @@ app = marimo.App(width="medium", app_title="enterprise: PII governance")
 
 
 with app.setup:
+    from typing import TypedDict
+
+    class Finding(TypedDict):
+        kind: str
+        value: str
+        start: int
+        end: int
+
     import hashlib
     import re
 
@@ -68,9 +76,9 @@ def luhn_ok(digits: str) -> bool:
 
 
 @app.function
-def scan_pii(text: str) -> list[dict]:
+def scan_pii(text: str) -> list[Finding]:
     """Find emails, phone numbers, and Luhn-valid card numbers with spans."""
-    findings: list[dict] = []
+    findings: list[Finding] = []
     patterns = {
         "email": r"[\w.+-]+@[\w-]+\.[\w.]+",
         "phone": r"\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}",
@@ -90,7 +98,7 @@ def scan_pii(text: str) -> list[dict]:
 
 
 @app.function
-def redact(text: str, findings: list[dict]) -> str:
+def redact(text: str, findings: list[Finding]) -> str:
     """Replace each finding with a typed placeholder, right-to-left to keep spans valid."""
     out = text
     for f in sorted(findings, key=lambda f: -f["start"]):
@@ -99,7 +107,9 @@ def redact(text: str, findings: list[dict]) -> str:
 
 
 @app.function
-def audit_records(findings: list[dict], salt: str = "rotate-me-per-deployment") -> list[dict]:
+def audit_records(
+    findings: list[Finding], salt: str = "rotate-me-per-deployment"
+) -> list[dict[str, str]]:
     """Salted hashes prove WHAT was redacted without storing the value itself."""
     return [
         {

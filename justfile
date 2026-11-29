@@ -77,18 +77,19 @@ find term:
 # curriculum engine unit tests
 [group('quality')]
 test:
-    uv run --with pytest pytest tests/
+    uv run --no-sync pytest tests/
 
 # all quality gates (what CI runs)
 [group('quality')]
 check:
     uv run ruff check .
+    uv run python scripts/check_annotations.py
     uv run ruff format --check .
     uv run ty check
     uv run marimo check --strict notebooks/ notes/notebook_template.py
     uv run scripts/check_licenses.py
     uv run scripts/curriculum.py check
-    uv run --with pytest pytest tests/
+    uv run --no-sync pytest tests/
 
 # format the repo
 [group('quality')]

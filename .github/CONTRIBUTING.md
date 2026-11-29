@@ -39,20 +39,16 @@ Format check:
 $ uv run ruff format --check .
 ```
 
-Type-check `notes/` and `scripts/`:
+Check notebooks, the template, scripts and tests with their frozen development dependencies:
 
 ```console
-$ uv run ty check notes scripts
+$ uv run ty check
 ```
 
-Type-check notebooks. `ty` ignores `[tool.ty]` configuration for PEP 723
-scripts, so these ignores are passed on the command line instead of in
-`pyproject.toml`:
+Check authored function signatures, including helpers inside cells. Marimo regenerates cell wrapper signatures when it saves the notebook.
 
 ```console
-$ uv run ty check notebooks \
-    --ignore unresolved-import \
-    --ignore unresolved-attribute
+$ uv run python scripts/check_annotations.py
 ```
 
 marimo's notebook-aware linter, scoped to `.py` notebooks — `marimo check`
@@ -90,11 +86,7 @@ collects no doctests, so there is no separate documentation gate; see
 [Documented examples that run](WRITING.md#documented-examples-that-run) for
 what that means in practice.
 
-`just check` runs most of these gates as one command, with two gaps worth
-knowing: its `ty check` step calls `ty` with no path or ignore flags, unlike
-the two scoped invocations above, and it does not run CI's notebook
-smoke-run step at all. Treat the commands in this section, which match CI,
-as authoritative.
+`just check` runs the static gates. CI also executes the lightweight notebooks listed in the workflow.
 
 Before claiming a test or a gate works, show it failing. A gate that has
 never been red is an assumption.

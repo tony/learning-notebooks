@@ -28,6 +28,9 @@ with app.setup:
         _nb_dir = Path(__file__).resolve().parent
     except NameError:
         _nb_dir = mo.notebook_dir()
+        if _nb_dir is None:
+            msg = "Marimo did not supply a directory for the curriculum notebook."
+            raise RuntimeError(msg) from None
     sys.path.insert(0, str(_nb_dir.parent.parent.parent / "scripts"))
 
     import curriculum

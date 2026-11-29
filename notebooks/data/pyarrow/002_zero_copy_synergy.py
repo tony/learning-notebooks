@@ -23,6 +23,7 @@ with app.setup:
     import pandas as pd
     import polars as pl
     import pyarrow as pa
+    import pyarrow.compute as pc
 
 
 @app.cell(hide_code=True)
@@ -98,6 +99,7 @@ def _(mo):
 @app.cell
 def _(base_alloc, price_addr, readings):
     pl_df = pl.from_arrow(readings)
+    assert isinstance(pl_df, pl.DataFrame)
     _delta = pa.total_allocated_bytes() - base_alloc
     _roundtrip_addr = pl_df.to_arrow()["price"].chunk(0).buffers()[1].address
     mo.vstack(
@@ -243,7 +245,7 @@ def test_one_system(con, pd_arrow, pl_df, price_addr, readings):
     # Strings get re-framed to polars' native 64-bit-offset layout:
     assert pa.types.is_large_string(_rt.schema.field("sensor").type)
     # All four engines agree on the same aggregate over the same buffers.
-    _pa_sum = float(pa.compute.sum(readings["price"]).as_py())
+    _pa_sum = float(pc.call_function("sum", [readings["price"]]).as_py())
     _pl_sum = float(pl_df["price"].sum())
     _pd_sum = float(pd_arrow["price"].sum())
     _dd_sum = float(con.execute("SELECT sum(price) FROM readings").fetchone()[0])

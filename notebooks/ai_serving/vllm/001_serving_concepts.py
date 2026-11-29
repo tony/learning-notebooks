@@ -105,7 +105,7 @@ def _():
 
 
 @app.function
-def simulate_batching(n_requests: int = 64, batch_slots: int = 8, seed: int = 11) -> dict:
+def simulate_batching(n_requests: int = 64, batch_slots: int = 8, seed: int = 11) -> dict[str, int]:
     """Compare static vs continuous batching on identical random workloads.
 
     Static: a batch of `batch_slots` runs until its LONGEST sequence

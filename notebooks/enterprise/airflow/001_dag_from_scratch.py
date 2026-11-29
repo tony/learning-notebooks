@@ -14,7 +14,15 @@ app = marimo.App(width="medium", app_title="enterprise: DAG scheduler from scrat
 
 
 with app.setup:
+    from collections.abc import Callable
     from graphlib import TopologicalSorter
+    from typing import TypedDict
+
+    class Attempt(TypedDict):
+        task: str
+        attempt: int
+        status: str
+        t: int
 
     import marimo as mo
 
@@ -73,11 +81,11 @@ class MiniScheduler:
     def __init__(self, max_retries: int = 2, backoff_base: int = 10) -> None:
         self.max_retries = max_retries
         self.backoff_base = backoff_base
-        self.ledger: list[dict] = []  # (task, attempt, status, sim_time)
+        self.ledger: list[Attempt] = []  # (task, attempt, status, sim_time)
         self.done: set[str] = set()
         self.clock = 0  # simulated seconds
 
-    def run(self, dag: dict[str, set[str]], tasks: dict) -> None:
+    def run(self, dag: dict[str, set[str]], tasks: dict[str, Callable[[], None]]) -> None:
         """Execute `dag` (task -> deps) calling tasks[name](); retry failures."""
         sorter = TopologicalSorter(dag)
         for name in sorter.static_order():
@@ -108,12 +116,12 @@ class MiniScheduler:
 
 
 @app.function
-def build_demo() -> tuple[dict[str, set[str]], dict, list[str]]:
+def build_demo() -> tuple[dict[str, set[str]], dict[str, Callable[[], None]], list[str]]:
     """The pipeline above; `transform` fails on its first attempt (flaky by design)."""
     effects: list[str] = []
     flaky_state = {"failures_left": 1}
 
-    def task(name: str):
+    def task(name: str) -> Callable[[], None]:
         def _run() -> None:
             if name == "transform" and flaky_state["failures_left"] > 0:
                 flaky_state["failures_left"] -= 1

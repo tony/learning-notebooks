@@ -19,8 +19,18 @@ with app.setup:
     import asyncio
     import datetime as dt
     import time
+    from typing import Protocol, TypedDict
 
     import marimo as mo
+
+    class Widget[T](Protocol):
+        @property
+        def value(self) -> T: ...
+
+    class StudyPlan(TypedDict):
+        topic: str
+        minutes: int
+        energy: str
 
 
 @app.cell(hide_code=True)
@@ -225,7 +235,7 @@ def _(
     text_area,
     text_input,
 ):
-    def _row(element):
+    def _row[T](element: Widget[T]) -> mo.Html:
         return mo.hstack(
             [element, mo.md(f"`{element.value!r}`")],
             justify="space-between",
@@ -298,7 +308,7 @@ def _():
 
 
 @app.function
-def render_study_plan(plan: dict) -> str:
+def render_study_plan(plan: StudyPlan) -> str:
     """Turn a submitted study form into a markdown study plan.
 
     TODO(you): shape the planning logic — e.g. split ``plan["minutes"]``
@@ -607,8 +617,10 @@ def _():
 
 @app.cell
 def _():
+    pi_approx: float | None = None
     with mo.persistent_cache("leibniz_pi"):
         pi_approx = 4 * sum((-1) ** _k / (2 * _k + 1) for _k in range(200_000))
+    assert pi_approx is not None
     mo.md(
         f"""
     `mo.persistent_cache("leibniz_pi")` cached `pi_approx = {pi_approx:.6f}`
@@ -785,7 +797,7 @@ def _():
             ),
             mo.md(f"**query params** = `{mo.query_params()}` — read/write the app URL"),
             mo.md(
-                f"**notebook dir** = `…/{mo.notebook_dir().name if mo.notebook_dir() else '?'}`"
+                f"**notebook dir** = `…/{directory.name if (directory := mo.notebook_dir()) else '?'}`"
                 " via `mo.notebook_dir()`"
             ),
         ],
