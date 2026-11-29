@@ -157,7 +157,7 @@ class BlockAllocator:
     reference-counts shared prefixes — but the admission arithmetic is the same.
     """
 
-    def __init__(self, total_blocks: int):
+    def __init__(self, total_blocks: int) -> None:
         self.total = total_blocks
         self.free = total_blocks
 

@@ -136,7 +136,12 @@ def _(base, dim, k, queries):
 
 
 @app.function
-def measure(index, queries, truth, bytes_per_vec):
+def measure(
+    index: faiss.Index,
+    queries: np.ndarray[tuple[int, int], np.dtype[np.float32]],
+    truth: np.ndarray[tuple[int, int], np.dtype[np.int64]],
+    bytes_per_vec: int,
+) -> tuple[float, float, int]:
     """Search `queries`, returning (recall@k vs `truth`, batch latency ms, bytes/vec)."""
     start = time.perf_counter()
     _, found = index.search(queries, truth.shape[1])

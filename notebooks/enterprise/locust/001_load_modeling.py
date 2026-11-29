@@ -14,6 +14,15 @@ app = marimo.App(width="medium", app_title="enterprise: load modeling")
 
 
 with app.setup:
+    from typing import TypedDict
+
+    class QueueStats(TypedDict):
+        latencies: list[float]
+        L: float
+        lam: float
+        W: float
+        expected_service: float
+
     import heapq
     import math
     import random
@@ -53,7 +62,7 @@ def _():
 @app.function
 def simulate_queue(
     arrival_rate: float, servers: int, n_requests: int = 4000, seed: int = 3
-) -> dict:
+) -> QueueStats:
     """Discrete-event M/G/c queue: Poisson arrivals, lognormal service times.
 
     Returns measured latencies, time-averaged concurrency L (by event
