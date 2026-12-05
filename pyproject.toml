@@ -15,7 +15,7 @@ dev = [
   "marimo[sql]",
   ### Lint ###
   "ruff>=0.17.3",
-  "ty==0.0.113",
+  "ty==1.2.0",
   "pytest",
   # Packages imported by the notebooks when checking their PEP 723 cell bodies.
   "anyio",
