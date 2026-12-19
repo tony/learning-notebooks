@@ -93,6 +93,8 @@ include = ["notebooks", "notes", "scripts", "tests"]
 
 [tool.uv.exclude-newer-package]
 ty = false
+# Adopt ruff releases immediately, bypassing the global cooldown.
+ruff = false
 
 [tool.ty.environment]
 python = ".venv"
