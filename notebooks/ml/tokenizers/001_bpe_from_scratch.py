@@ -2,7 +2,8 @@
 # requires-python = ">=3.13"
 # dependencies = [
 #     "marimo",
-#     "tokenizers",
+#     # 1.0 drops the trainers this notebook calls; training returns after 1.0.
+#     "tokenizers<1",
 # ]
 # ///
 
